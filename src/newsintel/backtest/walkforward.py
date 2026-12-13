@@ -24,6 +24,7 @@ class BacktestRow:
     sample_size: int
     probabilities: dict[str, float] | None
     outcome: str
+    pre_atr_1h: float | None = None
 
 
 @dataclass
@@ -42,8 +43,13 @@ class BacktestResult:
 
 
 def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
-                 min_train_rows: int = 50, start: pd.Timestamp | None = None) -> BacktestResult:
-    """Evaluate ``factory()`` models out of sample over ``frame`` (a reaction dataset)."""
+                 min_train_rows: int = 50, start: pd.Timestamp | None = None,
+                 refit_rows: int = 1) -> BacktestResult:
+    """Evaluate ``factory()`` models out of sample over ``frame`` (a reaction dataset).
+
+    The model is refitted once at least ``refit_rows`` new outcomes are known; between
+    refits it keeps using an older fit, which is still strictly out of sample.
+    """
     model_name = getattr(factory(), "name", "model")
     result = BacktestResult(model_name)
     events = (frame[["event_id", "type_code", "release_utc"]].drop_duplicates("event_id")
@@ -55,10 +61,12 @@ def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
         train = known_before(frame, ev.release_utc)
         if len(train) < min_train_rows:
             continue
-        if cache_time is None or len(train) != cache_time:
+        if cache_time is None or len(train) - cache_time >= refit_rows:
             model = factory().fit(train)
             cache_time = len(train)
         targets = frame[frame["event_id"] == ev.event_id]
+        if hasattr(model, "precompute"):
+            model.precompute(targets)       # features only; outcomes are never passed on
         for h in HORIZONS:
             row = targets[targets["horizon"] == h]
             if row.empty:
@@ -71,5 +79,6 @@ def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
                 result.skipped_insufficient += 1
             result.rows.append(BacktestRow(ev.event_id, ev.type_code, ev.release_utc, h,
                                            fc.sample_size, fc.probabilities,
-                                           row["direction"].iloc[0]))
+                                           row["direction"].iloc[0],
+                                           None if pd.isna(atr) else float(atr)))
     return result

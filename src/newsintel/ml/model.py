@@ -19,7 +19,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from newsintel.stats.metrics import CLASSES
-from newsintel.stats.model import MIN_SAMPLE, Forecast, StatisticalModel, horizon_stats
+from newsintel.stats.model import MIN_SAMPLE, Forecast, StatisticalModel
 
 NUMERIC = ("horizon", "pre_atr_1h", "pre_trend_5d_pct", "pre_dxy_5d_pct", "theory_sign",
            "expected_change", "release_hour_utc")
@@ -71,9 +71,17 @@ class MLModel:
         self.pipeline: Pipeline | None = None
         self.stat = StatisticalModel()
         self.train_rows = 0
+        self._batch: dict = {}
+
+    def precompute(self, rows: pd.DataFrame) -> None:
+        """Predict a batch of feature rows at once (keyed by index); ``forecast`` reuses it."""
+        self._batch = {}
+        if self.trained and len(rows):
+            self._batch = dict(zip(rows.index, self.predict_proba(rows), strict=True))
 
     def fit(self, frame: pd.DataFrame) -> MLModel:
         self.stat.fit(frame)
+        self._batch = {}
         self.train_rows = len(frame)
         data = add_features(frame)
         if len(data) < MIN_TRAIN_ROWS or data["direction"].nunique() < len(CLASSES):
@@ -101,8 +109,7 @@ class MLModel:
     def forecast(self, type_code: str, horizon: int, current_atr_1h: float | None = None,
                  row: pd.Series | None = None) -> Forecast:
         base = self.stat.forecast(type_code, horizon, current_atr_1h)
-        n = horizon_stats(self.stat.frame, type_code, horizon).n if self.stat.frame is not None \
-            else 0
+        n = self.stat.stats(type_code, horizon).n if self.stat.frame is not None else 0
         if not self.trained or row is None:
             return Forecast(type_code, horizon, n, None,
                             insufficient_reason=f"ML model needs {MIN_TRAIN_ROWS} training rows")
@@ -110,9 +117,14 @@ class MLModel:
             return Forecast(type_code, horizon, n, None,
                             insufficient_reason=f"{n} comparable events; at least "
                                                 f"{MIN_SAMPLE} are needed")
-        frame = row.to_frame().T.copy()
-        frame["type_code"], frame["horizon"] = type_code, horizon
-        probs = self.predict_proba(frame)[0]
+        cached = self._batch.get(row.name)
+        if cached is not None and row.get("type_code") == type_code \
+                and row.get("horizon") == horizon:
+            probs = dict(cached)
+        else:
+            frame = row.to_frame().T.copy()
+            frame["type_code"], frame["horizon"] = type_code, horizon
+            probs = self.predict_proba(frame)[0]
         base.probabilities = probs
         base.notes = [n for n in base.notes if "reliable" in n] + ["ML probabilities"]
         return base

@@ -115,20 +115,32 @@ class StatisticalModel:
         self.prior_weight = prior_weight
         self.frame: pd.DataFrame | None = None
         self.priors: dict[int, dict[str, float]] = {}
+        self._by_type: dict[str, pd.DataFrame] = {}
+        self._stats: dict[tuple[str, int], HorizonStats] = {}
 
     def fit(self, frame: pd.DataFrame) -> StatisticalModel:
         self.frame = frame
         self.priors = {}
+        self._by_type = {str(k): g for k, g in frame.groupby("type_code", sort=False)}
+        self._stats = {}
         for h in HORIZONS:
             sub = frame[frame["horizon"] == h]
             if len(sub):
                 self.priors[h] = {c: float((sub["direction"] == c).mean()) for c in CLASSES}
         return self
 
+    def stats(self, type_code: str, horizon: int) -> HorizonStats:
+        """Statistics of one event type and horizon in the fitted frame (cached)."""
+        assert self.frame is not None, "fit() first"
+        key = (type_code, horizon)
+        if key not in self._stats:
+            sub = self._by_type.get(type_code, self.frame.iloc[0:0])
+            self._stats[key] = horizon_stats(sub, type_code, horizon)
+        return self._stats[key]
+
     def forecast(self, type_code: str, horizon: int, current_atr_1h: float | None = None
                  ) -> Forecast:
-        assert self.frame is not None, "fit() first"
-        stats = horizon_stats(self.frame, type_code, horizon)
+        stats = self.stats(type_code, horizon)
         if stats.n < MIN_SAMPLE or horizon not in self.priors:
             return Forecast(type_code, horizon, stats.n, None,
                             insufficient_reason=f"{stats.n} comparable events; at least "

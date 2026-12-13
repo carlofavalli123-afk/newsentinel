@@ -16,6 +16,7 @@ prediction is made, and the database refuses predictions at or after the release
 
 from __future__ import annotations
 
+import math
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -151,6 +152,23 @@ def explain(type_name: str, type_code: str, horizon_rows: list[HorizonForecast],
             "context_limitations": ctx.limitations}
 
 
+def contrarian_summary(frame: pd.DataFrame, type_code: str,
+                       horizon_rows: list[HorizonForecast], ctx: MarketContext) -> dict:
+    from dataclasses import asdict
+
+    from newsintel.intel.contrarian import detect
+
+    h60 = next((h for h in horizon_rows if h.horizon_minutes == 60 and h.status == "ok"), None)
+    probs = ({"LONG": h60.p_long, "SHORT": h60.p_short, "NEUTRAL": h60.p_neutral}
+             if h60 else None)
+    sign = BY_CODE[type_code].theory_sign if type_code in BY_CODE else None
+    result = detect(frame, type_code, sign, ctx, probs)
+    return {"pattern": result.pattern, "conclusion": result.conclusion,
+            "expected_direction": result.expected_direction,
+            "evidence": [{k: (None if isinstance(v, float) and not math.isfinite(v) else v)
+                          for k, v in asdict(e).items()} for e in result.evidence]}
+
+
 def _material_change(conn, event_id: int, new: list[HorizonForecast]) -> tuple[bool, bool]:
     """(is_first, changed_materially) compared with the latest stored prediction."""
     last = conn.execute("SELECT id FROM predictions WHERE event_id=? ORDER BY generated_at_utc "
@@ -223,10 +241,13 @@ def generate_predictions(conn: sqlite3.Connection, now: datetime,
         context["features"] = {k: (None if pd.isna(v) else (v if not isinstance(v, pd.Timestamp)
                                                              else v.isoformat()))
                                for k, v in row.items()}
+        explanation = explain(ev["name"], ev["code"], horizons, stat.frame, row, ctx)
+        explanation["contrarian"] = contrarian_summary(stat.frame, ev["code"], horizons, ctx)
+        if explanation["contrarian"]["pattern"]:
+            explanation["invalidation"].append(explanation["contrarian"]["conclusion"])
         record = PredictionRecord(
             event_id=ev["id"], model_version_id=version.id, generated_at_utc=now_iso,
-            data_cutoff_utc=now_iso, context=context,
-            explanation=explain(ev["name"], ev["code"], horizons, stat.frame, row, ctx),
+            data_cutoff_utc=now_iso, context=context, explanation=explanation,
             data_quality=quality, horizons=tuple(horizons))
         pid = insert_prediction(conn, record)
         result.created.append(pid)

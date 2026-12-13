@@ -86,3 +86,48 @@ active model is tested with a paired t statistic. A candidate replaces the activ
 if it improves log loss with t > 2 over at least 200 events; otherwise it is rejected. Every
 candidate, its training run, its backtest report and the reason for the decision are
 stored. The replaced model stays available and can be re-activated (rollback).
+
+## Contrarian detector
+
+For each prediction the detector checks, using only reactions known before the prediction:
+
+- **Theory against history**: after past releases with a captured consensus, did gold move
+  in the direction macro theory implies for the surprise? Needs 20 releases; significant
+  when the one-proportion z statistic is below -2.
+- **Priced in**: when gold has run unusually far over the 5 days before the release (top
+  third for that event), did it reverse more often than after other releases? Needs 15
+  similar runs; significant when the two-proportion z statistic is above 2. A significant
+  reversal after a rally is labelled "buy the rumour, sell the news", after a sell-off
+  "sell the rumour, buy the news".
+- **Context**: whether the dollar index (5-day move of 0.5% or more), the 10-year yield
+  (10 bp or more), the gold trend and the daily RSI (70/30) confirm or contradict the
+  expected direction. These are warnings about the present, not historical evidence.
+
+A contrarian conclusion is stored with the prediction only when at least one historical
+check is significant and at least one more item points the same way. Otherwise the
+prediction states that there is no supported contrarian signal, and the evidence is still
+listed with its sample sizes.
+
+## News correlation engine
+
+- **Macro relationships** (CPI and Fed decisions, PCE and rates, NFP and unemployment,
+  wages and inflation, Retail Sales and GDP, GDP and the Fed): Spearman rank correlation
+  between each release's change versus its previous value and the change of the most recent
+  earlier release of the other indicator. Reported from 12 pairs.
+- **Event combinations** (for example NFP with the unemployment rate, CPI with PPI in the
+  same week): gold's 1-hour move, in multiples of the pre-release 1h ATR, when both
+  releases imply the same gold direction against when they conflict. Welch t statistic,
+  10 releases in each group.
+- **Market correlations**: daily gold returns against the dollar index proxy returns and
+  10-year yield changes, over the full period and as a rolling 60-day series.
+
+All of these are associations, labelled as such; none shows cause and effect.
+
+## Prediction leaderboard
+
+Evaluated forecasts are grouped by event type, category, horizon and model version, and can
+be filtered by date and event type. Groups with fewer than 30 scored forecasts are listed
+but never ranked. Ranking uses the lower bound of the 95% Wilson interval of accuracy, so a
+high hit rate on a few forecasts does not outrank a similar rate on many. Each entry shows
+accuracy, directional accuracy, Brier skill, calibration error, mean confidence and the
+number of forecasts.

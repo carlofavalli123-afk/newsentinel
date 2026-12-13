@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- GitHub Pages landing page (`site/`): Windows availability and download, clear notice
+  that macOS is not available, installation steps, features, principles, changelog and
+  release feed; responsive, no external fonts or trackers. Deployed by the Website
+  workflow.
 - PySide6 desktop interface with a dark theme and eleven sections: Dashboard, Economic
   Calendar, AI Predictions, Market Context, Historical News (with correlations),
   Backtesting, Model Performance (with leaderboard), Prediction History, Self-Learning

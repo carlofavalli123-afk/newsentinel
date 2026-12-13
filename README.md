@@ -1,5 +1,47 @@
 # NEWSINTEL
 
-AI-powered XAUUSD economic news intelligence for Windows. Analysis and forecasting only: NEWSINTEL never places, modifies or closes trades.
+AI-powered economic news intelligence for **XAUUSD** (gold vs US dollar), as a Windows desktop application.
 
-Development is in progress. See the open pull requests for the current phase.
+NEWSINTEL analyses scheduled US macroeconomic events, forecasts how XAUUSD may react before each release, then checks its own forecasts against what the market actually did. It is built to show its real track record, including when the evidence is too thin to forecast at all.
+
+> **Analysis only.** NEWSINTEL never opens, closes or modifies trades and has no broker connection.
+> **Runs only while open.** No background services, scheduled tasks or processes after you exit.
+> **€0 to run.** Only free, public data sources and open-source libraries.
+
+## Status
+
+Under active development, one phase per pull request. See [CHANGELOG.md](CHANGELOG.md).
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| 1 | Project foundation, database, CI | In review |
+| 2 | Data providers | Planned |
+| 3 | Historical import and incremental sync | Planned |
+| 4 to 11 | Market context, statistics, ML, predictions, self-learning, UI, website, release | Planned |
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data sources](docs/DATA_SOURCES.md) and [data limitations](docs/DATA_LIMITATIONS.md)
+- [Configuration and free API keys](docs/CONFIGURATION.md)
+- [Testing](docs/TESTING.md)
+
+## Development setup
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows; use source .venv/bin/activate elsewhere
+pip install -e ".[dev]"
+pytest
+```
+
+Database tools available today:
+
+```bash
+newsintel init-db     # create or upgrade the local database
+newsintel check       # integrity check, including prediction hash verification
+newsintel backup      # verified backup with rotation
+newsintel export predictions --format csv
+```
+
+Windows end users will get a standalone installer from GitHub Releases; Python is only needed for development.

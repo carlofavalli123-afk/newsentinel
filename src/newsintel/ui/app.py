@@ -121,10 +121,61 @@ class Application:
         logging.shutdown()
 
 
+def self_test() -> int:
+    """Packaging check: start every part of the application in a throwaway folder, with
+    no network access and no window shown, then exit. Used by the Windows build."""
+    import os
+    import tempfile
+
+    if sys.platform != "win32":
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from newsintel.ui.main_window import MainWindow
+    with tempfile.TemporaryDirectory() as tmp:
+        qt = QApplication.instance() or QApplication([])
+        qt.setStyleSheet(theme.STYLESHEET)
+        settings = load_settings(Path(tmp))
+        ensure_dirs(settings)
+        conn = connect(settings.database_path)
+        try:
+            apply_migrations(conn)
+            prepare_database(conn)
+            ctx = AppContext(settings, conn, JobRunner(settings.database_path))
+            window = MainWindow(ctx)
+            for i in range(window.stack.count()):
+                window.nav.setCurrentRow(i)
+                window.pages[i].safe_refresh()
+                qt.processEvents()
+            ctx.jobs.pool.waitForDone(60_000)
+            qt.processEvents()
+            errors = [p.title for p in window.pages if p.error.text()]
+            window.notifier.stop()
+            window.refresh_timer.stop()
+            ctx.jobs.shutdown()
+            window.deleteLater()
+        finally:
+            conn.close()
+    message = (f"self-test FAILED in: {', '.join(errors)}" if errors
+               else f"NEWSINTEL {__version__} self-test passed")
+    _say(message)
+    return 1 if errors else 0
+
+
+def _say(message: str) -> None:
+    # A windowed Windows build has no console: sys.stdout may be None.
+    if sys.stdout is not None:
+        print(message)
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(argv if argv is not None else sys.argv)
+    if "--self-test" in argv:
+        return self_test()
+    if "--version" in argv:
+        _say(f"NEWSINTEL {__version__}")
+        return 0
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
-    app = Application(list(argv if argv is not None else sys.argv))
+    app = Application(argv)
     try:
         if not app.start():
             return 0

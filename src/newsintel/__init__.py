@@ -4,5 +4,5 @@ NEWSINTEL is an analysis and forecasting application only. It never opens, close
 or modifies trades, and it runs no work after the application exits.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 APP_NAME = "NEWSINTEL"

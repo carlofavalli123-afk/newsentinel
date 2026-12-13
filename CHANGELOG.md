@@ -4,7 +4,15 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+First stable release for Windows 10 and 11 (64-bit).
+
 ### Added
+- Windows build: PyInstaller one-folder application `NEWSINTEL.exe`, built and self-tested
+  in GitHub Actions (`--self-test` starts every section offline), published as
+  `NEWSINTEL-windows-x64.zip` with `SHA256SUMS.txt` on GitHub Releases.
+- docs/THIRD_PARTY_LICENSES.md.
 - GitHub Pages landing page (`site/`): Windows availability and download, clear notice
   that macOS is not available, installation steps, features, principles, changelog and
   release feed; responsive, no external fonts or trackers. Deployed by the Website

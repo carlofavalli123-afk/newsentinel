@@ -109,6 +109,7 @@ class StatisticalModel:
     """Frequencies per event type and horizon, fitted on reactions known before a cutoff."""
 
     name = "statistical"
+    uses_features = False
 
     def __init__(self, prior_weight: float = PRIOR_WEIGHT) -> None:
         self.prior_weight = prior_weight

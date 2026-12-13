@@ -60,6 +60,7 @@ class MarketContext:
     volume_note: str = "Dukascopy tick volume (provider liquidity, not market volume)"
     dxy: float | None = None
     dxy_change_1d_pct: float | None = None
+    dxy_change_5d_pct: float | None = None
     ust2y: float | None = None
     ust10y: float | None = None
     ust2y_change_5d_bp: float | None = None
@@ -195,6 +196,8 @@ def _cross_asset(conn, ctx: MarketContext, cutoff: datetime, gold_h1: pd.DataFra
         ctx.dxy = float(dxy["close"].iloc[-1])
         if len(dxy_d1) >= 2:
             ctx.dxy_change_1d_pct = round(_pct(ctx.dxy, float(dxy_d1["close"].iloc[-2])), 3)
+        if len(dxy_d1) >= 6:
+            ctx.dxy_change_5d_pct = round(_pct(ctx.dxy, float(dxy_d1["close"].iloc[-6])), 3)
         dxy_h1 = resample(dxy, "1h", cutoff)
         ctx.corr_gold_dxy_1h_20d = ind.rolling_correlation(
             np.log(gold_h1["close"]).diff(), np.log(dxy_h1["close"]).diff(), 20 * 20)

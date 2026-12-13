@@ -189,7 +189,20 @@ def build_startup_units(settings: Settings, clients: Clients,
     units.append(price_unit(clients, "IEFUSUSD", "Aggiornando i dati dei Treasury (IEF)...",
                             since))
     units.append(reactions_unit())
+    units.append(predictions_unit())
     return units
+
+
+def predictions_unit() -> SyncUnit:
+    from newsintel.predict.engine import generate_predictions
+
+    def run(ctx: UnitContext) -> str:
+        result = generate_predictions(ctx.conn, datetime.now(UTC).replace(microsecond=0))
+        ctx.step()
+        return (f"{len(result.created)} new predictions, {len(result.material_changes)} "
+                f"material changes, {result.unchanged} unchanged")
+
+    return SyncUnit("predictions", "Generando le previsioni pre-notizia...", _one, run)
 
 
 def reactions_unit() -> SyncUnit:

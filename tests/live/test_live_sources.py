@@ -96,3 +96,54 @@ def test_dukascopy_minute_candles():
         dxy = client.minute_candles("DOLLARIDXUSD", day)
     assert len(gold) > 500, f"only {len(gold)} XAUUSD candles on {day}"
     assert len(dxy) > 300, f"only {len(dxy)} dollar index candles on {day}"
+
+
+# ---------------------------------------------------------------- catalogue checks
+from newsintel.calendar.catalogue import CATALOGUE  # noqa: E402
+
+
+@pytest.mark.parametrize("defn", [e for e in CATALOGUE if e.fred_series and e.raw_range],
+                         ids=lambda e: f"{e.code}:{e.fred_series}")
+def test_catalogue_series_exist_with_expected_units(defn):
+    """Every FRED series the catalogue uses exists, and its latest value has the magnitude
+    the catalogue assumes (this is what catches a units mistake, e.g. persons vs thousands)."""
+    with fred.make_http() as http:
+        obs = fred.FredClient(None, http).graph_csv(defn.fred_series)
+    latest = [o for o in obs if o.value is not None][-1]
+    low, high = defn.raw_range
+    assert low <= latest.value <= high, f"{defn.fred_series} latest {latest}"
+
+
+def test_end_to_end_small_sync(tmp_path):
+    """Run the real pipeline for yields and two weeks of prices into a scratch database."""
+    from newsintel.config.settings import load_settings
+    from newsintel.db import apply_migrations, connect
+    from newsintel.sync import pipeline
+    from newsintel.sync.engine import SyncEngine
+
+    settings = load_settings(tmp_path)
+    conn = connect(settings.database_path)
+    apply_migrations(conn)
+    pipeline.prepare_database(conn)
+    clients = pipeline.Clients.create(settings)
+    since = (datetime.now(UTC).date() - timedelta(days=14)).isoformat()
+    try:
+        units = [pipeline.yields_unit(clients, since),
+                 pipeline.price_unit(clients, "XAUUSD", "gold", since),
+                 pipeline.simple_unit("auctions", "auctions", lambda c: __import__(
+                     "newsintel.calendar.importers", fromlist=["x"]).import_auctions(
+                     c, clients.treasury, since)),
+                 pipeline.simple_unit("fed", "fed", lambda c: __import__(
+                     "newsintel.calendar.importers", fromlist=["x"]).import_fed_feeds(c, clients.fed)),
+                 pipeline.simple_unit("consensus", "consensus", lambda c: __import__(
+                     "newsintel.calendar.importers", fromlist=["x"]).capture_weekly_consensus(
+                     c, clients.weekly))]
+        progress = SyncEngine(conn, units).run()
+    finally:
+        clients.close()
+    assert not progress.failed, progress.failed
+    bars = conn.execute("SELECT COUNT(*) FROM price_bars WHERE timeframe='1m'").fetchone()[0]
+    assert bars > 3000
+    events = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+    assert events > 0
+    print(f"synced {bars} gold minute bars and {events} events")

@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("init-db", help="create or upgrade the local database")
     sub.add_parser("check", help="run integrity checks")
     sub.add_parser("backup", help="create a verified backup")
+    sub.add_parser("sync", help="download missing data from all free sources")
     exp = sub.add_parser("export", help="export a table to CSV or JSON")
     exp.add_argument("table", choices=EXPORTABLE_TABLES)
     exp.add_argument("--format", choices=("csv", "json"), default="csv")
@@ -52,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "backup":
             path = create_backup(conn, settings.backup_dir, settings.backup_keep)
             print(f"Backup written: {path}")
+        elif args.command == "sync":
+            return _sync(conn, settings)
         elif args.command == "export":
             out = args.out or settings.export_dir / f"{args.table}.{args.format}"
             writer = export_csv if args.format == "csv" else export_json
@@ -60,6 +63,34 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         conn.close()
     return 0
+
+
+def _sync(conn, settings) -> int:
+    from newsintel.sync.engine import SyncEngine, last_successful_sync
+    from newsintel.sync.pipeline import Clients, build_startup_units, prepare_database
+
+    prepare_database(conn)
+    print(f"Last successful sync: {last_successful_sync(conn) or 'never'}")
+    clients = Clients.create(settings)
+    state = {"label": None}
+
+    def show(p):
+        if p.current_label and p.current_label != state["label"]:
+            state["label"] = p.current_label
+            print(f"[{p.fraction:6.1%}] {p.current_label}", flush=True)
+
+    try:
+        progress = SyncEngine(conn, build_startup_units(settings, clients), show).run()
+    except KeyboardInterrupt:
+        print("Interrupted; completed work is saved and will resume next time.")
+        return 130
+    finally:
+        clients.close()
+    print(f"Done: {len(progress.completed)} completed, {len(progress.failed)} failed "
+          f"({progress.fraction:.0%} of planned work).")
+    for label, reason in progress.failed:
+        print(f"  FAILED {label} {reason}")
+    return 0 if not progress.failed else 2
 
 
 if __name__ == "__main__":

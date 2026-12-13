@@ -15,3 +15,19 @@ NEWSINTEL never fills these gaps with estimates. Each is shown in the app's data
 | Fed speech times | Not always published | Unknown times stay unknown. |
 | Treasury auction tail | Requires when-issued yields, not free | Auction results stored without tail. |
 | CME FedWatch probabilities | No free API | Not used. |
+
+## Notes on derived values
+
+- Headlines such as CPI m/m are computed from FRED's published index levels on the day of
+  release. Because those levels are rounded, a derived headline can differ from the
+  agency's own figure by 0.1.
+- Release times combine the ALFRED first-vintage date with the agency's standard release
+  time. A date outside the expected window, or on a weekend, leaves the time unknown.
+- FRED does not label values as "final". NEWSINTEL marks the first print as preliminary and
+  later changes as revised.
+- Fed speeches and FOMC minutes come from the Fed's RSS feeds, which only list recent
+  items, and use the publication time on federalreserve.gov.
+- ISM PMIs, Conference Board Consumer Confidence and University of Michigan sentiment are
+  scheduled from the weekly export only, without actual values.
+- Economic history needs a free FRED key. Without it the economic calendar is reported as
+  unavailable and prices, yields, auctions and Fed items still sync.

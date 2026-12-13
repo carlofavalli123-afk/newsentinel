@@ -5,6 +5,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Event catalogue of 29 US event types (inflation, employment, growth, Fed, Treasury).
+- Point-in-time history from ALFRED vintages: actual as first published, previous as known
+  the day before, every later revision as a separate row.
+- Historical import from 1 Dec 2017 (labelled `extended` before 2025) and incremental,
+  resumable sync with real progress: FRED economic series, FOMC decisions, Treasury
+  auctions, Fed speeches and minutes, weekly consensus capture, daily 2Y/10Y yields and
+  Dukascopy 1-minute bars for XAUUSD, the dollar index CFD and IEF.
+- `newsintel sync` command.
 - Data providers: FRED/ALFRED (with vintages and release dates), BLS, BEA, US Treasury
   auctions and par yields, Federal Reserve RSS feeds, the weekly calendar export, and
   Dukascopy 1-minute candles. Shared HTTPS client with retries, rate limits and response

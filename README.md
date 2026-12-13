@@ -14,9 +14,9 @@ Under active development, one phase per pull request. See [CHANGELOG.md](CHANGEL
 
 | Phase | Scope | State |
 | --- | --- | --- |
-| 1 | Project foundation, database, CI | In review |
-| 2 | Data providers | Planned |
-| 3 | Historical import and incremental sync | Planned |
+| 1 | Project foundation, database, CI | Done |
+| 2 | Data providers | Done |
+| 3 | Historical import and incremental sync | In review |
 | 4 to 11 | Market context, statistics, ML, predictions, self-learning, UI, website, release | Planned |
 
 ## Documentation
@@ -41,6 +41,7 @@ Database tools available today:
 newsintel init-db     # create or upgrade the local database
 newsintel check       # integrity check, including prediction hash verification
 newsintel backup      # verified backup with rotation
+newsintel sync        # download only missing data from every free source
 newsintel export predictions --format csv
 ```
 

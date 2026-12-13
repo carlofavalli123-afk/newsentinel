@@ -11,7 +11,7 @@ import pandas as pd
 
 from newsintel.ml.model import MLModel
 from newsintel.stats.metrics import CLASSES
-from newsintel.stats.model import Forecast, StatisticalModel, horizon_stats
+from newsintel.stats.model import Forecast, StatisticalModel
 
 
 def agreement(a: dict[str, float], b: dict[str, float]) -> float:
@@ -37,6 +37,10 @@ class HybridModel:
             self.ml.fit(frame)
         return self
 
+    def precompute(self, rows: pd.DataFrame) -> None:
+        if self.ml_weight > 0:
+            self.ml.precompute(rows)
+
     def forecast(self, type_code: str, horizon: int, current_atr_1h: float | None = None,
                  row: pd.Series | None = None) -> Forecast:
         base = self.stat.forecast(type_code, horizon, current_atr_1h)
@@ -52,7 +56,7 @@ class HybridModel:
         blended["NEUTRAL"] = max(0.0, 1.0 - blended["LONG"] - blended["SHORT"])
         self.last_agreement = agreement(base.probabilities, ml.probabilities)
         base.probabilities = blended
-        stats = horizon_stats(self.stat.frame, type_code, horizon)
+        stats = self.stat.stats(type_code, horizon)
         base.expected_move_usd = (blended["LONG"] * (stats.mean_up_move_usd or 0.0)
                                   + blended["SHORT"] * (stats.mean_down_move_usd or 0.0))
         base.notes.append(f"blend of statistical and ML forecasts (ML weight {w:.2f})")

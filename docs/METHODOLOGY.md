@@ -54,3 +54,35 @@ A high confidence score is not a guarantee.
 ## Predictions
 
 Generated for scheduled events in the next 7 days with a known release time, stored immutably with the market context, features, reasons and invalidation factors. A new prediction is stored only when a probability moves by 10 points or more, or a horizon switches between a forecast and INSUFFICIENT DATA.
+
+## Evaluation (method e1)
+
+Once a prediction's horizon has closed and the event's reaction has been measured, a new
+evaluation row records the actual direction, the move, the maximum favourable and adverse
+excursion and whether the call was right. Predictions marked INSUFFICIENT DATA are
+evaluated too, with no hit/miss score, so they never flatter or hurt the record. Neither
+predictions nor evaluations are ever changed or deleted.
+
+## Performance reports
+
+Live performance (evaluated predictions only) is reported overall and by horizon, event
+type, model version, volatility regime (terciles of the pre-release 1h ATR) and month.
+Each figure shows the number of forecasts behind it. A snapshot is stored whenever new
+evaluations arrive, so the trend over time is kept. Brier skill compares the model with
+always forecasting the observed base rates and needs at least 20 forecasts.
+
+The confidence score uses live calibration and skill for a horizon once it has 30
+evaluated forecasts; until then it uses the walk-forward backtest of the active model.
+
+## Retraining
+
+While the application is open, a retraining assessment runs at most once a week, or sooner
+after 25 newly measured events. The current history (only outcomes already known) is frozen
+as a dataset version with a content hash. The active model and each candidate
+(statistical, hybrid with ML weight 0.3, hybrid with ML weight 0.6) are replayed with the
+walk-forward backtest over the last two years of events, training on everything known
+before each event. For each candidate, the per-event difference in log loss against the
+active model is tested with a paired t statistic. A candidate replaces the active model only
+if it improves log loss with t > 2 over at least 200 events; otherwise it is rejected. Every
+candidate, its training run, its backtest report and the reason for the decision are
+stored. The replaced model stays available and can be re-activated (rollback).

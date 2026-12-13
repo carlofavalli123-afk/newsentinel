@@ -189,15 +189,70 @@ def build_startup_units(settings: Settings, clients: Clients,
     units.append(price_unit(clients, "IEFUSUSD", "Aggiornando i dati dei Treasury (IEF)...",
                             since))
     units.append(reactions_unit())
+    units.append(evaluation_unit())
+    units.append(retraining_unit())
+    units.append(performance_unit())
     units.append(predictions_unit())
     return units
 
 
+def _now() -> datetime:
+    return datetime.now(UTC).replace(microsecond=0)
+
+
+def evaluation_unit() -> SyncUnit:
+    from newsintel.learning.evaluation import evaluate_pending
+
+    def run(ctx: UnitContext) -> str:
+        done = evaluate_pending(ctx.conn)
+        ctx.step()
+        return f"{len(done)} predictions evaluated"
+
+    return SyncUnit("evaluation", "Valutando le previsioni precedenti...", _one, run)
+
+
+def retraining_unit() -> SyncUnit:
+    from newsintel.learning import registry, retrain
+
+    def plan(conn: sqlite3.Connection) -> int:
+        active = registry.ensure_baseline(conn)
+        return 1 + len(retrain.candidates_for(active))
+
+    def run(ctx: UnitContext) -> str:
+        result = retrain.assess(ctx.conn, _now(), on_step=ctx.step)
+        if not result.ran:
+            return f"no retraining: {result.reason}"
+        if result.promoted:
+            return f"new active model {result.promoted} ({result.reason})"
+        return f"active model kept; {len(result.comparisons)} candidates rejected"
+
+    return SyncUnit("retraining", "Aggiornando le statistiche dei modelli...", plan, run)
+
+
+def performance_unit() -> SyncUnit:
+    from newsintel.learning.performance import refresh_live_snapshot
+
+    def run(ctx: UnitContext) -> str:
+        report = refresh_live_snapshot(ctx.conn)
+        ctx.step()
+        overall = report["overall"]
+        if not overall["n"]:
+            return "no evaluated predictions yet"
+        acc = overall["accuracy"]
+        return f"{overall['n']} evaluated forecasts, accuracy {acc:.1%}"
+
+    return SyncUnit("performance", "Verificando le prestazioni predittive...", _one, run)
+
+
 def predictions_unit() -> SyncUnit:
+    from newsintel.learning import registry
+    from newsintel.learning.performance import horizon_performance
     from newsintel.predict.engine import generate_predictions
 
     def run(ctx: UnitContext) -> str:
-        result = generate_predictions(ctx.conn, datetime.now(UTC).replace(microsecond=0))
+        active = registry.ensure_baseline(ctx.conn)
+        result = generate_predictions(ctx.conn, _now(),
+                                      horizon_performance(ctx.conn, active.id))
         ctx.step()
         return (f"{len(result.created)} new predictions, {len(result.material_changes)} "
                 f"material changes, {result.unchanged} unchanged")

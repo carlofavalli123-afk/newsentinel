@@ -10,16 +10,19 @@ NEWSINTEL is one PySide6 desktop process. Network, analysis and training run on 
 | `db` | SQLite schema, migrations, integrity, backups, exports, immutable predictions | 1 |
 | `providers` | One module per data source, with rate limits, retries and response validation | 2 |
 | `calendar` | Event catalogue, schedules, UTC normalisation, preliminary/revised/final values | 3 |
-| `sync` | Startup pipeline with real progress and resumable checkpoints | 3, 12 |
+| `sync` | Startup and in-app refresh pipeline with real progress and resumable checkpoints | 3, 9 |
 | `market` | Bars, ATR, RSI, moving averages, levels, structure, cross-asset correlations | 4 |
 | `stats` | Event reaction statistics, volatility, sample-size gates | 5 |
 | `backtest` | Walk-forward evaluation and performance metrics | 5 |
-| `ml` | Point-in-time features, time-ordered training, probability calibration | 6 |
+| `ml` | Point-in-time features, time-ordered training, hybrid blending (calibration is measured, see METHODOLOGY) | 6 |
 | `predict` | Pre-release predictions for 5m to 4h, confidence score, explanations | 6 |
 | `learning` | Evaluation, performance review, retraining assessment, promotion, rollback | 7 |
 | `intel` | Contrarian detector, correlation engine, leaderboard | 8 |
-| `notify` | Desktop notifications while open; optional free Telegram bot | 9 |
-| `ui` | Loading screen and the 11 sections | 9 |
+| `notify` | Notification rules (alerts, predictions, data, evaluations, models, failures), only while open. No Telegram integration in 1.0 | 9 |
+| `ui` | Loading screen, the 11 sections, background jobs, tray notifications, clean shutdown | 9 |
+
+Packaging lives in `packaging/` (PyInstaller one-folder build with a `--self-test` check) and
+the website in `site/` (GitHub Pages).
 
 ## Data integrity rules enforced by the database
 

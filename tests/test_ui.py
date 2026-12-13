@@ -138,3 +138,10 @@ def test_startup_sync_dashboard_and_clean_shutdown(qapp, tmp_path, monkeypatch):
     assert not application.lock.isLocked()
     with pytest.raises(sqlite3.ProgrammingError):
         application.ctx.conn.execute("SELECT 1")                # connection closed
+
+
+def test_packaged_self_test_mode(qapp, tmp_path, monkeypatch):
+    """The check run against the built .exe also passes from source."""
+    from newsintel.ui import app as app_module
+    monkeypatch.setenv("NEWSINTEL_DATA_DIR", str(tmp_path))
+    assert app_module.main(["newsintel", "--self-test"]) == 0

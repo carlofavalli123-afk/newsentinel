@@ -18,3 +18,4 @@ settings.local.toml
 *.sqlite3
 *.db
 data/
+packaging/newsintel.ico

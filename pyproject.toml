@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "newsintel"
-version = "0.1.0"
+version = "1.0.0"
 description = "XAUUSD economic news intelligence for Windows. Analysis only, never trades."
 readme = "README.md"
 requires-python = ">=3.12"

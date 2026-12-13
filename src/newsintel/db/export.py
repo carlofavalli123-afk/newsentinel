@@ -11,7 +11,7 @@ EXPORTABLE_TABLES = (
     "providers", "instruments", "price_bars", "event_types", "events", "event_observations",
     "consensus_snapshots", "model_expectations", "dataset_versions", "model_versions",
     "training_runs", "predictions", "prediction_horizons", "evaluations", "notifications",
-    "sync_runs", "sync_unit_results",
+    "sync_runs", "sync_unit_results", "event_reactions", "performance_snapshots",
 )
 
 

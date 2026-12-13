@@ -40,6 +40,9 @@ class Settings:
     data_dir: Path
     api_keys: dict[str, str] = field(default_factory=dict)
     backup_keep: int = 10
+    notifications_enabled: bool = True
+    alert_minutes: tuple[int, ...] = (30, 15, 5)
+    refresh_minutes: int = 15     # in-app data refresh while NEWSINTEL is open (0 = off)
 
     @property
     def database_path(self) -> Path:
@@ -68,6 +71,10 @@ class Settings:
             f"api_keys_configured={configured}, backup_keep={self.backup_keep})"
         )
 
+    @property
+    def settings_path(self) -> Path:
+        return self.data_dir / SETTINGS_FILE_NAME
+
 
 def load_settings(data_dir: Path | None = None) -> Settings:
     """Load settings from the local settings file and environment variables."""
@@ -90,7 +97,58 @@ def load_settings(data_dir: Path | None = None) -> Settings:
     if backup_keep < 1:
         raise ValueError("backup.keep must be at least 1")
 
-    return Settings(data_dir=data_dir, api_keys=api_keys, backup_keep=backup_keep)
+    notify = file_values.get("notifications", {}) or {}
+    minutes = tuple(sorted({int(m) for m in notify.get("alert_minutes", (30, 15, 5))
+                            if 0 < int(m) <= 240}, reverse=True))
+    refresh = int(notify.get("refresh_minutes", 15))
+    if refresh < 0:
+        raise ValueError("notifications.refresh_minutes must be 0 or more")
+    return Settings(data_dir=data_dir, api_keys=api_keys, backup_keep=backup_keep,
+                    notifications_enabled=bool(notify.get("enabled", True)),
+                    alert_minutes=minutes, refresh_minutes=refresh)
+
+
+def _toml_string(value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    if any(ord(c) < 32 for c in escaped):
+        raise ValueError("control characters are not allowed in settings")
+    return f'"{escaped}"'
+
+
+def save_settings(data_dir: Path, *, file_api_keys: dict[str, str], backup_keep: int,
+                  notifications_enabled: bool, alert_minutes: tuple[int, ...],
+                  refresh_minutes: int) -> Path:
+    """Write the local settings file (never inside the repository).
+
+    Only keys typed in the application are written here; keys from environment variables
+    are not copied into the file.
+    """
+    lines = ["# NEWSINTEL local settings. Keep this file private: it may hold API keys.",
+             "", "[api_keys]"]
+    for provider in API_KEY_ENV_VARS:
+        value = (file_api_keys.get(provider) or "").strip()
+        if value:
+            lines.append(f"{provider} = {_toml_string(value)}")
+    lines += ["", "[backup]", f"keep = {int(backup_keep)}", "", "[notifications]",
+              f"enabled = {'true' if notifications_enabled else 'false'}",
+              f"alert_minutes = [{', '.join(str(int(m)) for m in alert_minutes)}]",
+              f"refresh_minutes = {int(refresh_minutes)}", ""]
+    path = Path(data_dir) / SETTINGS_FILE_NAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("\n".join(lines), encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
+def file_api_keys(data_dir: Path) -> dict[str, str]:
+    """Keys stored in the local settings file only (not environment variables)."""
+    path = Path(data_dir) / SETTINGS_FILE_NAME
+    if not path.is_file():
+        return {}
+    with path.open("rb") as fh:
+        values = tomllib.load(fh).get("api_keys", {}) or {}
+    return {k: str(v) for k, v in values.items() if k in API_KEY_ENV_VARS and v}
 
 
 def ensure_dirs(settings: Settings) -> None:

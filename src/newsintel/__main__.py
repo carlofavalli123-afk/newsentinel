@@ -1,7 +1,7 @@
-"""Command-line entry point for database maintenance.
+"""Command-line tools for database maintenance and support.
 
-The desktop interface arrives in a later phase; these commands operate on the real local
-database and are kept for support and troubleshooting.
+The desktop application is ``newsintel-app`` (``python -m newsintel.ui``); these commands
+operate on the same local database.
 """
 
 from __future__ import annotations

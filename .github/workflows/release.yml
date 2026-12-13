@@ -1,0 +1,54 @@
+name: Windows build
+
+# Builds and self-tests the Windows executable. On a version tag (v*) it also publishes a
+# GitHub Release with the zip and its SHA-256 checksum.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: ["packaging/**", ".github/workflows/release.yml", "pyproject.toml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install . "pyinstaller>=6.10"
+      - name: Build and self-test
+        run: powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEWSINTEL-windows-x64
+          path: |
+            NEWSINTEL-windows-x64.zip
+            SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: NEWSINTEL-windows-x64
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          printf '\n\nWindows 10/11 64-bit. Extract the zip and run NEWSINTEL.exe. macOS is not available.\nVerify the download with SHA256SUMS.txt.\n' >> notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" NEWSINTEL-windows-x64.zip SHA256SUMS.txt --title "NEWSINTEL $GITHUB_REF_NAME" --notes-file notes.md

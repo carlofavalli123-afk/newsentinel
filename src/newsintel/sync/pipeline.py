@@ -188,4 +188,16 @@ def build_startup_units(settings: Settings, clients: Clients,
                             since))
     units.append(price_unit(clients, "IEFUSUSD", "Aggiornando i dati dei Treasury (IEF)...",
                             since))
+    units.append(reactions_unit())
     return units
+
+
+def reactions_unit() -> SyncUnit:
+    from newsintel.stats.reactions import compute_pending_reactions, pending_reaction_count
+
+    def run(ctx: UnitContext) -> str:
+        done = compute_pending_reactions(ctx.conn, on_event=ctx.step)
+        return f"{done} events measured"
+
+    return SyncUnit("reactions", "Analizzando gli ultimi eventi economici...",
+                    pending_reaction_count, run)

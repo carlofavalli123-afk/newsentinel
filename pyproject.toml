@@ -25,6 +25,9 @@ dev = ["pytest>=8", "ruff>=0.6"]
 [project.scripts]
 newsintel = "newsintel.__main__:main"
 
+[project.gui-scripts]
+newsintel-app = "newsintel.ui.app:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

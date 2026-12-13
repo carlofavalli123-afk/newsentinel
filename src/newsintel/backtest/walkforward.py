@@ -44,11 +44,13 @@ class BacktestResult:
 
 def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
                  min_train_rows: int = 50, start: pd.Timestamp | None = None,
-                 refit_rows: int = 1) -> BacktestResult:
+                 refit_rows: int = 1,
+                 on_progress: Callable[[int, int], None] | None = None) -> BacktestResult:
     """Evaluate ``factory()`` models out of sample over ``frame`` (a reaction dataset).
 
     The model is refitted once at least ``refit_rows`` new outcomes are known; between
     refits it keeps using an older fit, which is still strictly out of sample.
+    ``on_progress(done, total)`` is called after each event; it may raise to stop the run.
     """
     model_name = getattr(factory(), "name", "model")
     result = BacktestResult(model_name)
@@ -57,7 +59,10 @@ def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
     if start is not None:
         events = events[events["release_utc"] >= start]
     cache_time, model = None, None
-    for ev in events.itertuples(index=False):
+    total = len(events)
+    for done, ev in enumerate(events.itertuples(index=False), start=1):
+        if on_progress is not None:
+            on_progress(done - 1, total)
         train = known_before(frame, ev.release_utc)
         if len(train) < min_train_rows:
             continue
@@ -81,4 +86,6 @@ def walk_forward(frame: pd.DataFrame, factory: ModelFactory,
                                            fc.sample_size, fc.probabilities,
                                            row["direction"].iloc[0],
                                            None if pd.isna(atr) else float(atr)))
+    if on_progress is not None:
+        on_progress(total, total)
     return result

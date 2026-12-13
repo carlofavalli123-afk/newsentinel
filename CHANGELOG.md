@@ -5,6 +5,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- ML reaction model (regularised multinomial logistic regression on pre-release features
+  only) and a hybrid model blending it with the statistical model.
+- Confidence score (0-100) with a documented methodology, separate from probabilities.
+- Pre-release prediction engine for the next 7 days: six horizons, INSUFFICIENT DATA when
+  evidence is thin, expected move/range/spike/reversal, reasons and invalidation factors,
+  immutable storage, new versions only on material change.
+- Model registry with a statistical baseline (`stat-v1`), promotion and rollback.
+- docs/METHODOLOGY.md.
 - Event reaction measurement (method r1): XAUUSD move, range and direction 5 minutes to
   4 hours after each release, with a volatility-scaled neutral band; missing prices are
   recorded as missing.

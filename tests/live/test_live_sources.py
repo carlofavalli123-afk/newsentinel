@@ -115,7 +115,7 @@ def test_catalogue_series_exist_with_expected_units(defn):
 
 
 def test_end_to_end_small_sync(tmp_path):
-    """Run the real pipeline for yields and two weeks of prices into a scratch database."""
+    """Run the real pipeline for yields and a few days of prices into a scratch database."""
     from newsintel.config.settings import load_settings
     from newsintel.db import apply_migrations, connect
     from newsintel.sync import pipeline
@@ -126,7 +126,7 @@ def test_end_to_end_small_sync(tmp_path):
     apply_migrations(conn)
     pipeline.prepare_database(conn)
     clients = pipeline.Clients.create(settings)
-    since = (datetime.now(UTC).date() - timedelta(days=14)).isoformat()
+    since = (datetime.now(UTC).date() - timedelta(days=4)).isoformat()
     try:
         units = [pipeline.yields_unit(clients, since),
                  pipeline.price_unit(clients, "XAUUSD", "gold", since),

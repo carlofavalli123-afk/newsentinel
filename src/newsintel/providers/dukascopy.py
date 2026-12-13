@@ -59,10 +59,10 @@ def make_http(transport=None, sleep=None) -> HttpClient:
     kwargs = {"transport": transport}
     if sleep is not None:
         kwargs["sleep"] = sleep
-    # The datafeed occasionally times out on connect (seen in the live CI check); retry
-    # more patiently than other sources.
-    return HttpClient("dukascopy", rate_limit=RateLimit(0.2), timeout_s=45.0, retries=5,
-                      backoff_s=2.0, **kwargs)
+    # The datafeed times out or answers 503 when requested too quickly (seen in the live
+    # CI check): keep at most two requests a second and back off patiently (up to ~2.5 min).
+    return HttpClient("dukascopy", rate_limit=RateLimit(0.5), timeout_s=45.0, retries=5,
+                      backoff_s=5.0, **kwargs)
 
 
 def day_url(spec: InstrumentSpec, day: date, side: str = "BID") -> str:

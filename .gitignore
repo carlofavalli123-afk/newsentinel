@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+# Local configuration and data never go in the repository
+*.env
+.env
+settings.local.toml
+*.sqlite
+*.sqlite3
+*.db
+data/

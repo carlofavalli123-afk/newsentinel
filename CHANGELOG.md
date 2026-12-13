@@ -5,6 +5,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Contrarian detector (theory against history, priced-in runs, dollar/yield/trend/RSI
+  confirmation) that draws a conclusion only with significant historical evidence plus a
+  second supporting signal; stored with every prediction.
+- News correlation engine: macro relationships, event combinations (aligned against
+  conflicting releases) and gold/dollar and gold/yield correlations, labelled as
+  association, not causation.
+- Prediction leaderboard by event type, category, horizon and model, with date and event
+  filters; groups under 30 forecasts are never ranked.
 - Self-learning: predictions are evaluated after their horizon closes (never modified),
   live performance reports by horizon, event type, model version, volatility regime and
   month, with append-only snapshots for the trend over time.

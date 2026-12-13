@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEWSINTEL · XAUUSD economic news intelligence for Windows</title>
+<meta name="description" content="NEWSINTEL forecasts how gold (XAUUSD) may react to US economic releases, then measures its own track record. Free, Windows only, analysis only.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" type="application/atom+xml" title="NEWSINTEL releases" href="https://github.com/carlofavalli123-afk/newsentinel/releases.atom">
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#"><img src="favicon.svg" alt="" width="28" height="28"> NEWSINTEL</a>
+    <nav>
+      <a href="#download">Download</a>
+      <a href="#install">Install</a>
+      <a href="#features">Features</a>
+      <a href="#updates">Updates</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">XAUUSD · US macro releases · self-evaluating</p>
+      <h1>Know how gold has reacted before the news hits.</h1>
+      <p class="lead">NEWSINTEL forecasts the probability that XAUUSD moves LONG, SHORT or stays NEUTRAL after
+        each US economic release, at six horizons from 5 minutes to 4 hours. Then it checks every forecast
+        against what the market did, and shows you its real record.</p>
+      <div class="cta">
+        <a class="button primary" href="https://github.com/carlofavalli123-afk/newsentinel/releases/latest">Download for Windows</a>
+        <a class="button" href="#install">Installation guide</a>
+      </div>
+      <ul class="facts">
+        <li><strong>Free</strong> · no subscriptions, only public data</li>
+        <li><strong>Analysis only</strong> · never places or touches trades</li>
+        <li><strong>Runs only while open</strong> · nothing in the background</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="download" class="wrap availability">
+    <article class="platform available">
+      <h2>Windows</h2>
+      <p class="status ok">Available</p>
+      <p>Windows 10 and Windows 11, 64-bit. A standalone application: Python is not required.</p>
+      <a class="button primary" href="https://github.com/carlofavalli123-afk/newsentinel/releases/latest">Get the latest release</a>
+    </article>
+    <article class="platform unavailable">
+      <h2>macOS</h2>
+      <p class="status no">Not currently available</p>
+      <p>This version of NEWSINTEL is built for Windows only. There is no macOS application at the moment.
+        Follow the project below to hear about future platforms.</p>
+      <a class="button" href="#updates">Follow development</a>
+    </article>
+  </section>
+
+  <section id="install" class="wrap">
+    <h2>Installation</h2>
+    <ol class="steps">
+      <li>Open the <a href="https://github.com/carlofavalli123-afk/newsentinel/releases/latest">latest release</a>
+        and download <code>NEWSINTEL-windows-x64.zip</code>.</li>
+      <li>Check the file against <code>SHA256SUMS.txt</code> from the same release (optional:
+        <code>Get-FileHash NEWSINTEL-windows-x64.zip</code> in PowerShell).</li>
+      <li>Extract the zip to a folder of your choice, for example <code>C:\Apps\NEWSINTEL</code>.</li>
+      <li>Run <code>NEWSINTEL.exe</code>. The build is not code-signed, so Windows SmartScreen may ask you to
+        confirm: choose <em>More info</em>, then <em>Run anyway</em>.</li>
+      <li>Optional but recommended: in <em>Settings</em>, add a free FRED API key so the economic calendar
+        history can be downloaded. The <a href="https://github.com/carlofavalli123-afk/newsentinel/blob/main/docs/CONFIGURATION.md">configuration guide</a>
+        explains how to get it at no cost.</li>
+    </ol>
+    <p class="note">The first start downloads history from free public sources and can take a while; later starts
+      only fetch what is new. Your data stays in <code>%LOCALAPPDATA%\NEWSINTEL</code>. To uninstall, delete the
+      application folder and, if you wish, that data folder.</p>
+  </section>
+
+  <section id="features" class="wrap">
+    <h2>What it does</h2>
+    <div class="grid">
+      <article><h3>Economic calendar</h3><p>CPI, PCE, PPI, NFP, jobless claims, JOLTS, GDP, ISM, retail sales,
+        FOMC decisions, minutes and speeches, Treasury auctions and yields, with previous, forecast and actual
+        values and their source.</p></article>
+      <article><h3>Pre-release predictions</h3><p>LONG / SHORT / NEUTRAL probabilities at 5m, 15m, 30m, 1h, 2h
+        and 4h, expected move and range, reasons and what could invalidate them. When the evidence is thin it
+        says <em>INSUFFICIENT DATA</em> instead of guessing.</p></article>
+      <article><h3>Confidence, kept separate</h3><p>A documented 0–100 confidence score built from sample size,
+        calibration, past skill, model agreement and data quality. A 70% probability on nine past events is not
+        presented as reliable.</p></article>
+      <article><h3>Market context</h3><p>Trend, ATR, RSI, moving averages, support and resistance, market
+        structure, the dollar index proxy, 2-year and 10-year yields and their correlations with gold, computed
+        only from data available at the time.</p></article>
+      <article><h3>Self-learning, with proof</h3><p>Every prediction is stored unchanged before the release and
+        evaluated afterwards. A new model replaces the current one only after a statistically significant
+        out-of-sample improvement, with full logs and rollback.</p></article>
+      <article><h3>Contrarian and correlation checks</h3><p>Flags possible “buy the rumour, sell the news”
+        reactions only with historical evidence, and measures how releases relate to each other, labelled as
+        correlation, not causation.</p></article>
+    </div>
+  </section>
+
+  <section class="wrap principles">
+    <h2>Principles</h2>
+    <ul>
+      <li>No invented data: missing values stay missing, and no historical consensus is made up.</li>
+      <li>No look-ahead: backtests and predictions use only what was known at the time.</li>
+      <li>No hidden cost: free public sources (FRED/ALFRED, BLS, BEA, US Treasury, Federal Reserve, Dukascopy
+        prices) and open-source software only.</li>
+      <li>No trading: NEWSINTEL has no broker connection and cannot open, close or modify positions.</li>
+      <li>Forecasts are probabilities, not promises. This is not financial advice.</li>
+    </ul>
+  </section>
+
+  <section id="updates" class="wrap updates">
+    <h2>Changelog and updates</h2>
+    <p>Every version is published on GitHub with its changes.</p>
+    <div class="cta">
+      <a class="button" href="https://github.com/carlofavalli123-afk/newsentinel/blob/main/CHANGELOG.md">Read the changelog</a>
+      <a class="button" href="https://github.com/carlofavalli123-afk/newsentinel/releases">All releases</a>
+      <a class="button" href="https://github.com/carlofavalli123-afk/newsentinel/releases.atom">Releases feed (Atom)</a>
+      <a class="button" href="https://github.com/carlofavalli123-afk/newsentinel">Source code</a>
+    </div>
+    <p class="note">On GitHub, choose <em>Watch → Custom → Releases</em> to be notified of new versions.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>NEWSINTEL is an analysis tool. It does not execute trades and does not provide financial advice.
+    Market data is provided by third parties under their own terms; see
+    <a href="https://github.com/carlofavalli123-afk/newsentinel/blob/main/docs/DATA_SOURCES.md">data sources</a> and
+    <a href="https://github.com/carlofavalli123-afk/newsentinel/blob/main/docs/DATA_LIMITATIONS.md">limitations</a>.</p>
+</footer>
+</body>
+</html>

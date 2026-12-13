@@ -5,6 +5,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Self-learning: predictions are evaluated after their horizon closes (never modified),
+  live performance reports by horizon, event type, model version, volatility regime and
+  month, with append-only snapshots for the trend over time.
+- Retraining assessment (weekly or after 25 new events): versioned datasets, candidate
+  models replayed walk-forward, promotion only on a significant out-of-sample log-loss
+  improvement (paired t > 2, at least 200 events), full training-run records and rollback.
+- Startup steps "Valutando le previsioni precedenti...", "Aggiornando le statistiche dei
+  modelli..." and "Verificando le prestazioni predittive...".
 - ML reaction model (regularised multinomial logistic regression on pre-release features
   only) and a hybrid model blending it with the statistical model.
 - Confidence score (0-100) with a documented methodology, separate from probabilities.

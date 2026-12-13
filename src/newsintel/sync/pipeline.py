@@ -166,8 +166,11 @@ def missing_key_unit(name: str, label: str, provider: str) -> SyncUnit:
 
 
 def build_startup_units(settings: Settings, clients: Clients,
-                        since: str = EXTENDED_START) -> list[SyncUnit]:
-    units = [database_unit(settings)]
+                        since: str = EXTENDED_START,
+                        include_database: bool = True) -> list[SyncUnit]:
+    """Units of a synchronisation. ``include_database`` adds the integrity check and backup
+    (done at startup; the periodic in-app refresh skips it)."""
+    units = [database_unit(settings)] if include_database else []
     if clients.fred.api_key:
         units += economic_units(clients, since)
     else:
@@ -219,7 +222,8 @@ def retraining_unit() -> SyncUnit:
         return 1 + len(retrain.candidates_for(active))
 
     def run(ctx: UnitContext) -> str:
-        result = retrain.assess(ctx.conn, _now(), on_step=ctx.step)
+        result = retrain.assess(ctx.conn, _now(), on_step=ctx.step,
+                               check_cancelled=ctx.check_cancelled)
         if not result.ran:
             return f"no retraining: {result.reason}"
         if result.promoted:

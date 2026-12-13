@@ -5,6 +5,20 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- PySide6 desktop interface with a dark theme and eleven sections: Dashboard, Economic
+  Calendar, AI Predictions, Market Context, Historical News (with correlations),
+  Backtesting, Model Performance (with leaderboard), Prediction History, Self-Learning
+  Monitor, Notifications and Settings. Long work runs off the interface thread.
+- Startup loading screen with a real progress bar (completed steps over planned steps),
+  current operation, completed and failed operations, missing-data notes and the last
+  successful synchronisation, in Italian.
+- In-app refresh while open (default every 15 minutes) and desktop notifications 30, 15
+  and 5 minutes before releases, for new or changed predictions, new data, evaluations,
+  new models, significant performance changes and failed updates.
+- Settings: free API keys stored locally, notification and refresh options, backups,
+  restore on next start, integrity check, CSV/JSON export and data-source status.
+- Closing the window stops timers, cancels background work at a safe point and exits;
+  a lock prevents two copies from running at once.
 - Contrarian detector (theory against history, priced-in runs, dollar/yield/trend/RSI
   confirmation) that draws a conclusion only with significant historical evidence plus a
   second supporting signal; stored with every prediction.

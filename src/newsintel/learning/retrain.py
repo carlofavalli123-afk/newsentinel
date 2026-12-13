@@ -28,6 +28,7 @@ from newsintel.ml.hybrid import build_model
 from newsintel.stats.dataset import load_reaction_frame
 from newsintel.stats.metrics import EPS
 from newsintel.stats.model import known_before
+from newsintel.sync.engine import Cancelled
 from newsintel.timeutil import to_utc_iso, utc_now_iso
 
 INTERVAL = timedelta(days=7)
@@ -146,8 +147,12 @@ def _summary(result: BacktestResult) -> dict:
 
 
 def assess(conn: sqlite3.Connection, now: datetime, force: bool = False,
-           on_step: Callable[[], None] | None = None) -> AssessmentResult:
+           on_step: Callable[[], None] | None = None,
+           check_cancelled: Callable[[], None] | None = None) -> AssessmentResult:
+    """Run the assessment. ``check_cancelled`` may raise to stop it; nothing is written
+    until every replay has finished, so a stopped assessment leaves no partial records."""
     step = on_step or (lambda: None)
+    stop = check_cancelled or (lambda: None)
     active = registry.ensure_baseline(conn)
     frame = known_before(load_reaction_frame(conn), pd.Timestamp(now))
     due, why = is_due(conn, now, frame)
@@ -162,7 +167,7 @@ def assess(conn: sqlite3.Connection, now: datetime, force: bool = False,
     def replay(kind: str, params: dict) -> BacktestResult:
         return walk_forward(frame, lambda: build_model(kind, params),
                             min_train_rows=MIN_TRAIN_ROWS, refit_rows=REFIT_ROWS,
-                            start=window_start)
+                            start=window_start, on_progress=lambda done, total: stop())
 
     # 1. Replays (slow, read-only).
     active_result = replay(active.kind, active.params)
@@ -175,6 +180,8 @@ def assess(conn: sqlite3.Connection, now: datetime, force: bool = False,
         label = f"{tag}-{stamp}"
         try:
             cand_result = replay(kind, params)
+        except Cancelled:
+            raise
         except Exception as exc:        # a failed candidate never affects the active model
             tried.append((label, kind, params, started, None, None, repr(exc)))
         else:

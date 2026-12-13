@@ -14,16 +14,17 @@ Under active development, one phase per pull request. See [CHANGELOG.md](CHANGEL
 
 | Phase | Scope | State |
 | --- | --- | --- |
-| 1 | Project foundation, database, CI | Done |
-| 2 | Data providers | Done |
-| 3 | Historical import and incremental sync | In review |
-| 4 to 11 | Market context, statistics, ML, predictions, self-learning, UI, website, release | Planned |
+| 1-3 | Foundation, data providers, historical import and incremental sync | Done |
+| 4-8 | Market context, statistics, ML, predictions, self-learning, advanced intelligence | Done |
+| 9 | Desktop interface, loading screen, notifications | Done |
+| 10-11 | Website, Windows executable and release | Planned |
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data sources](docs/DATA_SOURCES.md) and [data limitations](docs/DATA_LIMITATIONS.md)
 - [Configuration and free API keys](docs/CONFIGURATION.md)
+- [Model methodology](docs/METHODOLOGY.md)
 - [Testing](docs/TESTING.md)
 
 ## Development setup
@@ -35,7 +36,13 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Database tools available today:
+Start the desktop application:
+
+```bash
+newsintel-app                   # or: python -m newsintel.ui
+```
+
+Database tools:
 
 ```bash
 newsintel init-db     # create or upgrade the local database

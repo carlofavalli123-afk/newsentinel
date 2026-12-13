@@ -5,6 +5,11 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Market context as of any moment, using only bars closed by then: price and data lag,
+  1h/4h/1d/5d changes, ATR, RSI, EMAs and SMAs, trend, 1h market structure, support and
+  resistance from swing clusters, realised volatility and regime, recent highs/lows, dollar
+  index proxy, 2Y/10Y yields (used only after their publication) and cross-asset
+  correlations. Missing inputs are listed as limitations, never filled.
 - Event catalogue of 29 US event types (inflation, employment, growth, Fed, Treasury).
 - Point-in-time history from ALFRED vintages: actual as first published, previous as known
   the day before, every later revision as a separate row.

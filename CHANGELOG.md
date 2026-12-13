@@ -5,6 +5,11 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Data providers: FRED/ALFRED (with vintages and release dates), BLS, BEA, US Treasury
+  auctions and par yields, Federal Reserve RSS feeds, the weekly calendar export, and
+  Dukascopy 1-minute candles. Shared HTTPS client with retries, rate limits and response
+  validation; missing values stay missing.
+- Live data checks in CI (`tests/live`), non-blocking, using repository secrets for keys.
 - Project structure, packaging configuration and CI on Windows and Linux.
 - SQLite schema v1 with numbered migrations and checksum protection.
 - Immutable predictions: insert-only tables, SHA-256 content hash, verification at startup.

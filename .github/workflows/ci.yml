@@ -27,3 +27,24 @@ jobs:
         run: ruff check .
       - name: Tests
         run: pytest -q
+
+  live-data:
+    # Downloads small real samples from every free source. Third-party outages are shown
+    # here without blocking merges; the offline test job above must always pass.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install httpx pytest platformdirs && python -m pip install -e . --no-deps
+      - name: Live source checks
+        env:
+          NEWSINTEL_LIVE_TESTS: "1"
+          NEWSINTEL_FRED_API_KEY: ${{ secrets.NEWSINTEL_FRED_API_KEY }}
+          NEWSINTEL_BLS_API_KEY: ${{ secrets.NEWSINTEL_BLS_API_KEY }}
+          NEWSINTEL_BEA_API_KEY: ${{ secrets.NEWSINTEL_BEA_API_KEY }}
+        run: pytest tests/live -v -rs

@@ -5,6 +5,17 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 ## [Unreleased]
 
 ### Added
+- Event reaction measurement (method r1): XAUUSD move, range and direction 5 minutes to
+  4 hours after each release, with a volatility-scaled neutral band; missing prices are
+  recorded as missing.
+- Reaction dataset with point-in-time consensus, surprise and regimes (gold trend, dollar
+  trend, inflation level, rate level, Fed easing/tightening).
+- Statistical model with shrinkage towards base rates and sample-size gates
+  (INSUFFICIENT DATA below 8 events, "not reliable" below 30), volatility statistics
+  (expected move, spike, reversal and continuation probabilities).
+- Forecast metrics: accuracy, directional accuracy, precision/recall/F1, Brier score, log
+  loss and calibration, each with its sample size.
+- Walk-forward backtester that only trains on reactions fully observed before each event.
 - Market context as of any moment, using only bars closed by then: price and data lag,
   1h/4h/1d/5d changes, ATR, RSI, EMAs and SMAs, trend, 1h market structure, support and
   resistance from swing clusters, realised volatility and regime, recent highs/lows, dollar
